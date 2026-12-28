@@ -10,17 +10,17 @@ let scene,camera,renderer,controls,raycaster,mouse,faceGroup,skinMat,faceSampler
 let pores=[],plugs=[],collected=[],spots=[],particles=[],selected=null;
 let step="steam",tool="pusher",style="3d",guest="rocky",touchMode=false,cozyMode=false;
 let steamProgress=0,careProgress=0,score=0,longest=0,sessionStart=0,sessionElapsed=0,timerSegmentStart=0,timer=null;
-let isExtracting=false,pointerDown=false,lastPoint=null,activePads=new Set(),toastTimer,steamArmed=false,activeToolPointerId=null;
+let isExtracting=false,pointerDown=false,lastPoint=null,toolPressOrigin=null,activeGesturePlug=null,wipeCount=0,wipeSoundPlayed=false,activePads=new Set(),toastTimer,steamArmed=false,activeToolPointerId=null;
 let beforeShot=null,soundEnabled=true,soundVolume=.45,audioContext=null,masterGain=null,steamPuffTexture=null,challengeActive=false,challengeComplete=false,leaderboardSaved=false;
 let adjust={skinTone:62,poreSize:58,oil:72,density:170,plugDark:78,plugLength:66,hardness:66};
 const defaults={...adjust};
 const toolData={
- pusher:{name:"Empurrador",speed:.25,pressure:1,precision:1.0},
- scraper:{name:"Raspador",speed:.18,pressure:.75,precision:.85},
- vacuum:{name:"Vácuo",speed:.43,pressure:1.25,precision:.9},
- tweezers:{name:"Pinça",speed:.30,pressure:.6,precision:1.35},
- strip:{name:"Adesivo",speed:.8,pressure:1.1,precision:.7},
- tissue:{name:"Lenço",speed:.55,pressure:.25,precision:.6}
+ pusher:{name:"Empurrador",hint:"Pressione ao lado do cravo e segure para espremer; deslize para o próximo.",speed:.25,pressure:1,precision:1.0},
+ scraper:{name:"Raspador",hint:"Passe a lâmina sobre os cravos: eles saem assim que você raspa.",speed:.18,pressure:.75,precision:.85},
+ vacuum:{name:"Vácuo",hint:"Segure sobre um cravo para a sucção puxá-lo para dentro.",speed:.43,pressure:1.25,precision:.9},
+ tweezers:{name:"Pinça",hint:"Toque no cravo e puxe o dedo para cima para pinçar e retirar.",speed:.30,pressure:.6,precision:1.35},
+ strip:{name:"Adesivo",hint:"Toque ou arraste sobre a região; a faixa remove um grupo próximo.",speed:.8,pressure:1.1,precision:.7},
+ tissue:{name:"Lenço",hint:"Arraste sobre a pele para limpar apenas os resíduos tocados.",speed:.55,pressure:.25,precision:.6}
 };
 const toolArtwork={
  pusher:'<svg viewBox="0 0 80 80"><path d="M22 66 53 24" stroke="#71808a" stroke-width="7" stroke-linecap="round"/><path d="M53 24 61 14" stroke="#c1cbd0" stroke-width="5" stroke-linecap="round"/><circle cx="64" cy="11" r="8" fill="none" stroke="#82929b" stroke-width="4"/></svg>',
@@ -154,7 +154,8 @@ function bind(){
  $("homeStart").onclick=()=>startGame(false);$("homeChallenge").onclick=()=>startGame(true);
  $("homeAlbum").onclick=openAlbum;$("homeGuide").onclick=()=>openModal("guideModal");$("homeLeaderboard").onclick=openLeaderboard;
  $("homeSound").onclick=toggleSound;$("soundBtn").onclick=toggleSound;
- $("panelToggle").onclick=()=>{const panel=document.querySelector(".side-column");const expanded=panel.classList.toggle("expanded");$("panelToggle").setAttribute("aria-expanded",String(expanded));$("panelToggle").textContent=expanded?"Menos detalhes":"Mais detalhes"};
+ $("guideBtn").setAttribute("aria-label","Abrir guia");$("panelToggle").setAttribute("aria-label","Mostrar mais detalhes");
+ $("panelToggle").onclick=()=>{const panel=document.querySelector(".side-column");const expanded=panel.classList.toggle("expanded");$("panelToggle").setAttribute("aria-expanded",String(expanded));$("panelToggle").setAttribute("aria-label",expanded?"Ocultar detalhes":"Mostrar mais detalhes");$("panelToggle").textContent=expanded?"Menos detalhes":"Mais detalhes"};
  document.querySelectorAll(".guest-option").forEach(b=>b.onclick=()=>{if(step!=="steam"){toast("Escolha o modelo antes de começar a sessão.");return}setGuest(b.dataset.guest)});
  $("randomGuest").onclick=()=>setGuest(["rocky","momo","luna"][Math.floor(Math.random()*3)]);
  document.querySelectorAll(".dock-tool").forEach(b=>b.onclick=()=>chooseTool(b.dataset.tool));
@@ -168,7 +169,7 @@ function bind(){
  $("touchModeBtn").onclick=toggleTouch;$("squeezeLeft").addEventListener("pointerdown",e=>padDown(e,"L"));$("squeezeRight").addEventListener("pointerdown",e=>padDown(e,"R"));
  ["squeezeLeft","squeezeRight"].forEach(id=>{const el=$(id);el.addEventListener("pointerup",padUp);el.addEventListener("pointercancel",padUp);el.addEventListener("lostpointercapture",padUp)});
  $("zoomIn").onclick=()=>zoom(.85);$("zoomOut").onclick=()=>zoom(1.18);
- $("adjustBtn").onclick=()=>{const panel=document.querySelector(".side-column");panel.classList.add("expanded");$("panelToggle").setAttribute("aria-expanded","true");$("panelToggle").textContent="Menos detalhes";$("adjustPanel").classList.toggle("hidden")};$("closeAdjust").onclick=()=>$("adjustPanel").classList.add("hidden");
+ $("adjustBtn").onclick=()=>{const panel=document.querySelector(".side-column");panel.classList.add("expanded");$("panelToggle").setAttribute("aria-expanded","true");$("panelToggle").setAttribute("aria-label","Ocultar detalhes");$("panelToggle").textContent="Menos detalhes";$("adjustPanel").classList.toggle("hidden")};$("closeAdjust").onclick=()=>$("adjustPanel").classList.add("hidden");
  $("cozyModeBtn").onclick=toggleCozyMode;
  $("soundVolume").oninput=()=>{soundVolume=Number($("soundVolume").value)/100;$("soundVolumeValue").textContent=$("soundVolume").value+"%";updateAudioGain()};
  document.querySelectorAll("#sliders input").forEach(input=>input.oninput=()=>{adjust[input.dataset.param]=Number(input.value);if(input.dataset.param==="skinTone")skinMat.color.setHSL(.04,.38,.58+Number(input.value)/500)});
@@ -195,7 +196,7 @@ function toggleSound(){
 }
 function updateSoundButtons(){
  const label=soundEnabled?"♫ Som ligado":"♫ Som desligado";
- ["homeSound","soundBtn"].forEach(id=>{const button=$(id);button.textContent=label;button.setAttribute("aria-pressed",String(soundEnabled))});
+ ["homeSound","soundBtn"].forEach(id=>{const button=$(id);button.textContent=label;button.setAttribute("aria-label",soundEnabled?"Desligar som":"Ligar som");button.setAttribute("aria-pressed",String(soundEnabled))});
 }
 function updateAudioGain(){
  if(masterGain&&audioContext)masterGain.gain.setTargetAtTime(soundEnabled?soundVolume:0,audioContext.currentTime,.025);
@@ -229,7 +230,7 @@ function playSound(kind){
   }
  }catch(error){console.error("Não foi possível reproduzir o efeito sonoro.",error)}
 }
-function chooseTool(t){tool=t;document.querySelectorAll(".dock-tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));toast(toolData[t].name+" selecionado");playSound("select");previewToolCursor()}
+function chooseTool(t){tool=t;document.querySelectorAll(".dock-tool").forEach(b=>{const active=b.dataset.tool===t;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))});$("toolHelp").textContent=toolData[t].hint;toast(toolData[t].name+" selecionado");playSound("select");previewToolCursor()}
 function setStyle(s){
  style=s;document.querySelectorAll(".style-switch button").forEach(b=>b.classList.toggle("active",b.dataset.style===s));
  if(s==="cartoon"){skinMat.color.set("#f0b6a7");skinMat.roughness=.9}
@@ -271,6 +272,7 @@ function previewToolCursor(){
 function setStep(s){
  step=s;if(s!=="extract")$("toolCursor").classList.remove("active","pressing");document.querySelectorAll(".step").forEach(b=>{const order=["steam","extract","aftercare","result"];b.classList.toggle("active",b.dataset.step===s);b.classList.toggle("done",order.indexOf(b.dataset.step)<order.indexOf(s))});
  updateSceneHelp();
+ $("toolHelp").classList.toggle("hidden",s!=="extract");$("toolHelp").textContent=toolData[tool].hint;
  $("dockTools").style.display=s==="extract"?"grid":"none";
  $("steamActions").classList.toggle("hidden",s!=="steam");$("extractActions").classList.toggle("hidden",s!=="extract");$("careActions").classList.toggle("hidden",s!=="aftercare");$("resultActions").classList.toggle("hidden",s!=="result");
  if(s==="extract")previewToolCursor();
@@ -301,7 +303,7 @@ function cameraPreset(which){
  document.querySelectorAll(".camera-btn").forEach(b=>b.classList.toggle("active",b.dataset.camera===which));
 }
 function zoom(f){const dir=camera.position.clone().sub(controls.target);dir.multiplyScalar(f);camera.position.copy(controls.target).add(dir);$("zoomLabel").textContent=(4.45/camera.position.distanceTo(controls.target)).toFixed(1)+"×"}
-function toggleTouch(){touchMode=!touchMode;$("touchSqueeze").classList.toggle("active",touchMode);$("touchModeBtn").textContent=touchMode?"☝ Modo touch: ligado":"☝ Modo touch: desligado";toast(touchMode?"Use ferramentas por toque ou pressione os dois lados.":"Modo touch desativado")}
+function toggleTouch(){touchMode=!touchMode;$("touchSqueeze").classList.toggle("active",touchMode);$("touchModeBtn").textContent=touchMode?"☝ Toque: ligado":"☝ Toque: desligado";$("touchModeBtn").setAttribute("aria-pressed",String(touchMode));toast(touchMode?"Use ferramentas por toque ou pressione os dois lados.":"Modo touch desativado")}
 function padDown(e,side){e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);activePads.add(side);e.currentTarget.classList.add("pressed");$("toolCursor").classList.add("pressing");if(activePads.size===2&&selected)startExtract(selected)}
 function padUp(e){activePads.clear();document.querySelectorAll(".squeeze-pad").forEach(b=>b.classList.remove("pressed"));$("toolCursor").classList.remove("pressing");isExtracting=false}
 function onToolPointerCapture(e){
@@ -313,8 +315,18 @@ function onDown(e){
  if(activeToolPointerId!==null&&e.pointerType==="touch"&&e.pointerId!==activeToolPointerId)return;
  pointerDown=true;
  if(step==="steam"){if(steamArmed)steamSweep();return;}
- if(step==="extract"){showToolCursor(e.clientX,e.clientY);$("toolCursor").classList.add("pressing")}
- const hit=pick(e);if(hit){selectPlug(hit);controls.enabled=false;if(step==="extract"&&tool!=="strip"&&tool!=="tissue")startExtract(hit);if(step==="extract"&&tool==="strip")removeGroup(hit);if(step==="extract"&&tool==="tissue")cleanLoose()}
+ if(step==="extract"){
+  showToolCursor(e.clientX,e.clientY);$("toolCursor").classList.add("pressing");
+  lastPoint={x:e.clientX,y:e.clientY};toolPressOrigin=lastPoint;activeGesturePlug=null;wipeCount=0;wipeSoundPlayed=false;
+  if(tool==="tissue"){wipeSpotsAlongPath(lastPoint,lastPoint,e);return}
+ }
+ const hit=pick(e);if(hit){
+  selectPlug(hit);controls.enabled=false;
+  if(step==="extract"&&tool==="scraper")return;
+  if(step==="extract"&&tool==="strip"){removeGroup(hit);return}
+  if(step==="extract"&&tool==="tweezers")activeGesturePlug=hit;
+  if(step==="extract")startExtract(hit);
+ }
 }
 function onMove(e){
  if(activeToolPointerId!==null&&e.pointerType==="touch"&&e.pointerId!==activeToolPointerId)return;
@@ -322,16 +334,28 @@ function onMove(e){
  if(!pointerDown)return;
  if(step==="steam"&&steamArmed){steamSweep();return;}
  if(step==="extract"){
-  if(tool==="tissue")return;
-  const hit=pick(e);if(!hit){isExtracting=false;return}
+  const from=lastPoint||{x:e.clientX,y:e.clientY},to={x:e.clientX,y:e.clientY};
+  if(tool==="tissue"){wipeSpotsAlongPath(from,to,e);lastPoint=to;return}
+  if(tool==="scraper"){
+   const scraped=findPlugsAlongPath(from,to,e.pointerType==="touch"?13:8);
+   if(scraped.length){scraped.forEach(plug=>{if(plug!==selected)selectPlug(plug);extractPlug(plug,true)});playSound("extract");if(e.pointerType==="touch"&&navigator.vibrate)navigator.vibrate(12)}
+   lastPoint=to;return;
+  }
+  if(tool==="tweezers"&&activeGesturePlug&&!activeGesturePlug.userData.removed&&toolPressOrigin&&toolPressOrigin.y-e.clientY>=18){
+   extractPlug(activeGesturePlug,true);playSound("extract");if(e.pointerType==="touch"&&navigator.vibrate)navigator.vibrate(12);activeGesturePlug=null;lastPoint=to;return;
+  }
+  const hit=pick(e);if(!hit){isExtracting=false;lastPoint=to;return}
   if(hit!==selected)selectPlug(hit);
-  if(tool==="strip"){removeGroup(hit);return}
-  startExtract(hit);
+  if(tool==="strip"){removeGroup(hit);lastPoint=to;return}
+  if(tool==="tweezers"&&!activeGesturePlug)activeGesturePlug=hit;
+  startExtract(hit);lastPoint=to;
  }
 }
 function onUp(e){
  if(activeToolPointerId!==null&&e&&e.pointerId!==activeToolPointerId)return;
+ if(tool==="tissue"&&wipeCount)toast(`Lenço limpou ${wipeCount} resíduo${wipeCount===1?"":"s"} da pele.`);
  activeToolPointerId=null;pointerDown=false;isExtracting=false;controls.enabled=true;$("toolCursor").classList.remove("pressing");
+ lastPoint=null;toolPressOrigin=null;activeGesturePlug=null;wipeCount=0;wipeSoundPlayed=false;
 }
 function steamSweep(){
  const previous=steamProgress;steamProgress=Math.min(100,steamProgress+2.2);
@@ -352,7 +376,43 @@ function spawnSteamPuff(){
 function pick(e){
  const r=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera);
  const hits=raycaster.intersectObjects(plugs.filter(p=>!p.userData.removed).map(p=>p.children[1]),false);
- if(!hits.length)return null;const mesh=hits[0].object;return plugs.find(p=>p.children[1]===mesh)||null;
+ if(hits.length){const mesh=hits[0].object;return plugs.find(p=>p.children[1]===mesh)||null}
+ const touchRadius=e.pointerType==="touch"?34:18,screenPosition=new THREE.Vector3();let nearest=null,nearestDistance=touchRadius;
+ for(const plug of plugs){
+  if(plug.userData.removed)continue;
+  if(!projectToClient(plug,r,screenPosition))continue;
+  const distance=Math.hypot(e.clientX-screenPosition.x,e.clientY-screenPosition.y);
+  if(distance<nearestDistance){nearest=plug;nearestDistance=distance}
+ }
+ return nearest;
+}
+function projectToClient(object,rect,point){
+ object.getWorldPosition(point).project(camera);
+ if(point.z < -1||point.z > 1||Math.abs(point.x)>1||Math.abs(point.y)>1)return false;
+ point.x=rect.left+(point.x+1)*rect.width/2;point.y=rect.top+(1-point.y)*rect.height/2;return true;
+}
+function distanceToSegment(x,y,start,end){
+ const dx=end.x-start.x,dy=end.y-start.y,lengthSquared=dx*dx+dy*dy;
+ const amount=lengthSquared?Math.max(0,Math.min(1,((x-start.x)*dx+(y-start.y)*dy)/lengthSquared)):0;
+ return Math.hypot(x-(start.x+amount*dx),y-(start.y+amount*dy));
+}
+function findPlugsAlongPath(start,end,radius){
+ const rect=renderer.domElement.getBoundingClientRect(),screenPosition=new THREE.Vector3(),dx=end.x-start.x,dy=end.y-start.y,lengthSquared=dx*dx+dy*dy,found=[];
+ for(const plug of plugs){
+  if(plug.userData.removed||!projectToClient(plug,rect,screenPosition))continue;
+  const amount=lengthSquared?Math.max(0,Math.min(1,((screenPosition.x-start.x)*dx+(screenPosition.y-start.y)*dy)/lengthSquared)):0;
+  if(Math.hypot(screenPosition.x-(start.x+amount*dx),screenPosition.y-(start.y+amount*dy))<=radius)found.push({plug,amount});
+ }
+ found.sort((a,b)=>a.amount-b.amount);return found.map(item=>item.plug);
+}
+function wipeSpotsAlongPath(start,end,e){
+ const rect=renderer.domElement.getBoundingClientRect(),screenPosition=new THREE.Vector3(),radius=e.pointerType==="touch"?42:25;
+ for(let i=spots.length-1;i>=0;i--){
+  const spot=spots[i];
+  if(!projectToClient(spot,rect,screenPosition)||distanceToSegment(screenPosition.x,screenPosition.y,start,end)>radius)continue;
+  spot.parent?.remove(spot);spot.geometry.dispose();spot.material.dispose();spots.splice(i,1);wipeCount++;
+  if(!wipeSoundPlayed){playSound("care");wipeSoundPlayed=true}
+ }
 }
 function selectPlug(p){if(selected&&selected!==p)selected.userData.rim.material.color.set(0x9f6862);selected=p;p.userData.rim.material.color.set(0x75e0bf)}
 function startExtract(p){
@@ -371,8 +431,10 @@ function extractPlug(p,instant=false){
  const hardness=p.userData.hardness;
  p.userData.progress=instant?1:Math.min(1,p.userData.progress+toolData[tool].speed*(1.2-hardness*.45)*(1-adjust.hardness/250));
  const t=p.userData.progress,stem=p.userData.stem,plug=p.userData.plug;
- stem.visible=t>.18;stem.scale.y=Math.max(.08,t*1.8);stem.position.z=p.userData.base*.8+t*.06;
- plug.position.z=p.userData.base*.3+t*.12;plug.scale.setScalar(Math.max(.04,1-t*.85));
+ const isVacuum=tool==="vacuum",isTweezers=tool==="tweezers",pressure=tool==="pusher"?t*.18:0;
+ stem.visible=t>(isVacuum ? .3 : .18);stem.scale.y=Math.max(.08,t*(isTweezers?2.2:isVacuum?1.15:1.8));stem.position.z=p.userData.base*.8+t*(isVacuum ? .04 : .06);
+ plug.position.z=p.userData.base*.3+t*(isVacuum ? .05 : isTweezers ? .18 : .12);plug.scale.setScalar(Math.max(.04,1-t*(isVacuum?1.15:.85)));
+ p.userData.rim.scale.set(1-pressure,1-pressure,.25+pressure);
  p.userData.rim.material.color.set(t>.5?0xc77e78:0x9f6862);
  if(t>=1){
   p.userData.removed=true;p.visible=false;score+=Math.round(80*toolData[tool].precision);const length=p.userData.length*WORLD_UNITS_TO_MM;longest=Math.max(longest,length);
@@ -431,8 +493,8 @@ function updateStats(){
  if(challengeActive&&!challengeComplete&&removed>=12){challengeComplete=true;toast("Desafio concluído: você removeu 12 cravos!");playSound("care")}
 }
 function updateExtractionAction(pct){
- const button=$("nextAftercare"),ready=cozyMode||pct>=40;
- button.disabled=!ready;$("nextActionLabel").textContent=ready?(cozyMode?"Ir ao pós-cuidado":"Concluir extração"):`Continue extraindo · ${pct}%`;
+ const button=$("nextAftercare"),ready=cozyMode||pct>=40,compact=window.matchMedia("(max-width: 360px)").matches;
+ button.disabled=!ready;$("nextActionLabel").textContent=ready?(cozyMode?"Pós-cuidado":compact?"Concluir":"Concluir extração"):compact?`${pct}/40%`:`Continue · ${pct}%`;
  button.setAttribute("aria-label",ready?"Concluir extração e ir ao pós-cuidado":`Continue extraindo. ${pct}% removidos; 40% para concluir.`);
 }
 function startTimer(){if(cozyMode||timer)return;timerSegmentStart=Date.now();timer=setInterval(()=>{$("elapsed").textContent=fmt(Math.floor(sessionElapsed+(Date.now()-timerSegmentStart)/1000))},500)}
@@ -487,7 +549,7 @@ function newRound(){
 }
 function resize(){
  const target=root.parentElement===homeScene?homeScene:sceneWrap,w=target.clientWidth,h=target.clientHeight;
- if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);updateSceneHelp();
+ if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);updateSceneHelp();if(step==="extract")updateExtractionAction(cleanPct());
 }
 function updateSceneHelp(){
  $("sceneHelp").textContent=step==="extract"

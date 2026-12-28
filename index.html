@@ -66,8 +66,8 @@
             <button class="step" data-step="result"><i>4</i><span>Resultado</span></button>
           </div>
           <div class="stage-tools">
-            <button id="adjustBtn" class="small-btn">⚙ Ajustar</button>
-            <button id="fullscreenBtn" class="small-btn">⛶</button>
+            <button id="adjustBtn" class="small-btn" aria-label="Abrir ajustes da sessão">⚙ Ajustar</button>
+            <button id="fullscreenBtn" class="small-btn" aria-label="Alternar tela cheia">⛶</button>
           </div>
         </div>
 
@@ -102,18 +102,19 @@
 
       <div class="action-dock" id="actionDock">
         <div class="dock-tools" id="dockTools">
-          <button class="dock-tool active" data-tool="pusher"><span>⊙</span><b>Empurrador</b></button>
-          <button class="dock-tool" data-tool="scraper"><span>▱</span><b>Raspador</b></button>
-          <button class="dock-tool" data-tool="vacuum"><span>◉</span><b>Vácuo</b></button>
-          <button class="dock-tool" data-tool="tweezers"><span>⌁</span><b>Pinça</b></button>
-          <button class="dock-tool" data-tool="strip"><span>▰</span><b>Adesivo</b></button>
-          <button class="dock-tool" data-tool="tissue"><span>▧</span><b>Lenço</b></button>
+          <button class="dock-tool active" data-tool="pusher" aria-pressed="true"><span>⊙</span><b>Empurrador</b></button>
+          <button class="dock-tool" data-tool="scraper" aria-pressed="false"><span>▱</span><b>Raspador</b></button>
+          <button class="dock-tool" data-tool="vacuum" aria-pressed="false"><span>◉</span><b>Vácuo</b></button>
+          <button class="dock-tool" data-tool="tweezers" aria-pressed="false"><span>⌁</span><b>Pinça</b></button>
+          <button class="dock-tool" data-tool="strip" aria-pressed="false"><span>▰</span><b>Adesivo</b></button>
+          <button class="dock-tool" data-tool="tissue" aria-pressed="false"><span>▧</span><b>Lenço</b></button>
         </div>
+        <p class="tool-help hidden" id="toolHelp" aria-live="polite">Empurrador: toque e segure sobre um cravo ou deslize para o próximo.</p>
         <div class="step-actions" id="steamActions">
           <button class="secondary-btn" id="skipSteam">Pular vapor</button><button class="primary-btn" id="steamBtn">Iniciar vapor <span>→</span></button>
         </div>
         <div class="step-actions hidden" id="extractActions">
-          <button class="secondary-btn" id="touchModeBtn">☝ Modo touch: desligado</button><button class="secondary-btn" id="skipExtraction">Pular etapa</button><button class="primary-btn" id="nextAftercare" disabled><span id="nextActionLabel">Continue extraindo · 40%</span><span>→</span></button>
+          <button class="secondary-btn" id="touchModeBtn" aria-pressed="false">☝ Toque: desligado</button><button class="secondary-btn" id="skipExtraction" aria-label="Pular extração e ir ao pós-cuidado">Pular</button><button class="primary-btn" id="nextAftercare" disabled><span id="nextActionLabel">Continue · 0%</span><span>→</span></button>
         </div>
         <div class="step-actions hidden" id="careActions">
           <button class="secondary-btn" id="tonerBtn">◌ Tônico</button><button class="primary-btn" id="maskBtn">Aplicar máscara <span>→</span></button>

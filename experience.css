@@ -478,6 +478,26 @@ body {
   transform: rotate(-8deg) scale(.9);
 }
 
+.tool-cursor[data-tool="scraper"].pressing svg {
+  transform: rotate(22deg) scale(.92);
+}
+
+.tool-cursor[data-tool="vacuum"].pressing svg {
+  transform: scale(.82);
+}
+
+.tool-cursor[data-tool="tweezers"].pressing svg {
+  transform: rotate(14deg) scale(.9);
+}
+
+.tool-cursor[data-tool="strip"].pressing svg {
+  transform: rotate(-6deg) scale(.88);
+}
+
+.tool-cursor[data-tool="tissue"].pressing svg {
+  transform: rotate(-16deg) scale(.9);
+}
+
 .tool-cursor.pressing::after {
   animation: contact-pulse .48s ease-out infinite;
 }
@@ -518,6 +538,19 @@ body.cozy-mode .scene-vignette {
 
 .dock-tool.active span {
   color: #9b5038;
+}
+
+.tool-help {
+  border-top: 1px solid #eadbd2;
+  color: #80695e;
+  font-size: 9px;
+  line-height: 1.45;
+  margin: 8px 2px 0;
+  padding-top: 7px;
+}
+
+.tool-help.hidden {
+  display: none;
 }
 
 .primary-btn {
@@ -905,5 +938,430 @@ a:focus-visible,
   *::after {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    padding: 8px 10px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .topbar {
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    margin-bottom: 10px;
+    min-height: 44px;
+  }
+
+  .brand {
+    flex-shrink: 0;
+    gap: 7px;
+  }
+
+  .brand-symbol {
+    border-radius: 10px;
+    font-size: 20px;
+    height: 34px;
+    width: 34px;
+  }
+
+  .brand b {
+    font-size: 13px;
+    letter-spacing: 1.4px;
+  }
+
+  .top-meta {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  .game-screen .top-meta .ghost-btn {
+    align-items: center;
+    display: grid;
+    font-size: 0;
+    height: 44px;
+    justify-items: center;
+    min-width: 44px;
+    padding: 6px;
+  }
+
+  .game-screen #soundBtn::before,
+  .game-screen #guideBtn::before,
+  .game-screen #panelToggle::before {
+    font-size: 18px;
+  }
+
+  .game-screen #soundBtn::before {
+    content: "♫";
+  }
+
+  .game-screen #guideBtn::before {
+    content: "?";
+  }
+
+  .game-screen #panelToggle::before {
+    content: "+";
+  }
+
+  .game-screen #panelToggle[aria-expanded="true"]::before {
+    content: "−";
+  }
+
+  .game-screen #panelToggle::after {
+    content: none;
+  }
+
+  .game-heading {
+    margin: 0 2px 10px;
+  }
+
+  .game-heading h1 {
+    font-size: 20px;
+  }
+
+  .round-stat {
+    padding: 6px 9px;
+  }
+
+  .stage-top {
+    gap: 6px;
+    height: auto;
+    min-height: 56px;
+    padding: 6px 8px;
+  }
+
+  .stepper {
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .step {
+    flex-shrink: 0;
+    min-height: 44px;
+  }
+
+  .step-line {
+    flex: 1;
+    min-width: 8px;
+    width: auto;
+  }
+
+  .stage-tools {
+    flex-shrink: 0;
+    gap: 5px;
+  }
+
+  .stage-tools .small-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 7px;
+  }
+
+  .stage-tools #adjustBtn {
+    font-size: 0;
+  }
+
+  .stage-tools #adjustBtn::before {
+    content: "⚙";
+    font-size: 17px;
+  }
+
+  .scene-wrap {
+    height: 55vh;
+    height: 55svh;
+    max-height: 520px;
+    min-height: 360px;
+  }
+
+  .guest-tag,
+  .scene-counter {
+    top: 10px;
+  }
+
+  .guest-tag {
+    padding: 8px 9px;
+  }
+
+  .guest-tag small {
+    font-size: 8px;
+  }
+
+  .guest-tag b {
+    font-size: 10px;
+  }
+
+  .scene-counter {
+    font-size: 10px;
+    padding: 9px;
+  }
+
+  .camera-controls {
+    gap: 5px;
+    right: 10px;
+    top: 62px;
+  }
+
+  .camera-btn {
+    min-height: 44px;
+    min-width: 56px;
+    padding: 8px 7px;
+    font-size: 9px;
+  }
+
+  .zoom-controls {
+    bottom: 50px;
+    gap: 6px;
+    padding: 6px;
+    right: 10px;
+  }
+
+  .zoom-controls button {
+    font-size: 18px;
+    height: 44px;
+    width: 44px;
+  }
+
+  .scene-help {
+    background: #fffaf6d9;
+    border-radius: 8px;
+    bottom: 14px;
+    font-size: 10px;
+    left: 10px;
+    max-width: calc(100% - 120px);
+    padding: 7px 8px;
+    text-shadow: none;
+  }
+
+  .tool-cursor svg {
+    height: 68px;
+    width: 68px;
+  }
+
+  .stage-bottom {
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+  }
+
+  .stage-instruction {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .stage-instruction b {
+    font-size: 11px;
+  }
+
+  .stage-instruction small {
+    font-size: 10px;
+    line-height: 1.35;
+    max-width: none;
+  }
+
+  .stage-progress {
+    flex-shrink: 0;
+    gap: 7px;
+  }
+
+  .stage-progress span {
+    font-size: 13px;
+  }
+
+  .stage-progress small {
+    font-size: 8px;
+  }
+
+  .progress-line {
+    width: 76px;
+  }
+
+  .action-dock {
+    backdrop-filter: blur(14px);
+    bottom: 0;
+    padding: 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    position: sticky;
+  }
+
+  .dock-tools {
+    gap: 7px;
+  }
+
+  .dock-tool {
+    border-radius: 11px;
+    min-height: 64px;
+    min-width: 0;
+    touch-action: manipulation;
+  }
+
+  .dock-tool span {
+    font-size: 22px;
+  }
+
+  .dock-tool b {
+    font-size: 10px;
+  }
+
+  .tool-help {
+    background: #f6eee8;
+    border: 0;
+    border-radius: 8px;
+    font-size: 10px;
+    margin: 8px 0 0;
+    padding: 8px 10px;
+  }
+
+  .step-actions {
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .step-actions .secondary-btn,
+  .step-actions .primary-btn {
+    min-height: 48px;
+    padding: 9px 10px;
+    touch-action: manipulation;
+  }
+
+  .step-actions .secondary-btn {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  .step-actions .primary-btn {
+    font-size: 11px;
+    min-width: 0;
+  }
+
+  #nextAftercare #nextActionLabel {
+    font-size: 10px;
+    margin-left: 0;
+  }
+
+  #nextAftercare span:last-child {
+    margin-left: 3px;
+  }
+
+  .settings-card label {
+    font-size: 11px;
+  }
+
+  .settings-card input {
+    min-height: 32px;
+  }
+
+  .modal-x {
+    height: 44px;
+    width: 44px;
+  }
+
+  .home-start,
+  .home-challenge,
+  .home-guest {
+    min-height: 48px;
+  }
+}
+
+@media (max-width: 430px) {
+  .app-shell {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .topbar {
+    gap: 6px;
+  }
+
+  .brand b {
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .game-screen .top-meta {
+    gap: 5px;
+  }
+
+  .game-screen .top-meta .ghost-btn {
+    height: 44px;
+    min-width: 44px;
+  }
+
+  .game-screen .top-meta #panelToggle {
+    min-width: 44px;
+  }
+
+  .stage-top {
+    gap: 5px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .stage-tools .small-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .stepper .step i {
+    height: 25px;
+    width: 25px;
+  }
+
+  .stepper .step-line {
+    min-width: 6px;
+  }
+
+  .scene-counter {
+    font-size: 9px;
+    padding: 8px 7px;
+  }
+
+  .camera-btn {
+    min-height: 44px;
+    min-width: 52px;
+    padding: 7px 6px;
+    font-size: 8px;
+  }
+
+  .stage-bottom {
+    gap: 7px;
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .stage-instruction .pulse {
+    flex-shrink: 0;
+  }
+
+  .progress-line {
+    width: 58px;
+  }
+
+  .action-dock {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .dock-tools {
+    gap: 6px;
+  }
+
+  .dock-tool {
+    min-height: 60px;
+  }
+
+  .dock-tool b {
+    font-size: 9px;
+  }
+
+  .step-actions .secondary-btn,
+  .step-actions .primary-btn {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  #nextAftercare #nextActionLabel {
+    font-size: 9px;
   }
 }
