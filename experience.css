@@ -371,6 +371,16 @@ body {
 
 .scene-wrap {
   background: radial-gradient(ellipse at 50% 40%, #f3e5dc 0, #e1c9ba 58%, #ceb2a3 100%);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.scene-wrap canvas,
+.scene-wrap .squeeze-pad {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .scene-vignette {
