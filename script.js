@@ -10,7 +10,7 @@ let scene,camera,renderer,controls,raycaster,mouse,faceGroup,skinMat,faceSampler
 let pores=[],plugs=[],collected=[],spots=[],particles=[],selected=null;
 let step="steam",tool="pusher",style="3d",guest="rocky",touchMode=false,cozyMode=false;
 let steamProgress=0,careProgress=0,score=0,longest=0,sessionStart=0,sessionElapsed=0,timerSegmentStart=0,timer=null;
-let isExtracting=false,pointerDown=false,lastPoint=null,activePads=new Set(),toastTimer,steamArmed=false;
+let isExtracting=false,pointerDown=false,lastPoint=null,activePads=new Set(),toastTimer,steamArmed=false,activeToolPointerId=null;
 let beforeShot=null,soundEnabled=true,soundVolume=.45,audioContext=null,masterGain=null,steamPuffTexture=null,challengeActive=false,challengeComplete=false,leaderboardSaved=false;
 let adjust={skinTone:62,poreSize:58,oil:72,density:170,plugDark:78,plugLength:66,hardness:66};
 const defaults={...adjust};
@@ -55,7 +55,7 @@ async function init(){
  const fill=new THREE.DirectionalLight(0xd8d7dc,.7);fill.position.set(4,1,3);scene.add(fill);
  const rim=new THREE.PointLight(0xffc7aa,8,10);rim.position.set(0,-1.5,2.5);scene.add(rim);
  raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
- await buildFace();bind();resize();window.addEventListener("resize",resize); renderer.domElement.addEventListener("pointerdown",onDown);renderer.domElement.addEventListener("pointermove",onMove);renderer.domElement.addEventListener("pointerup",onUp);renderer.domElement.addEventListener("pointercancel",onUp);
+ await buildFace();bind();resize();window.addEventListener("resize",resize);  renderer.domElement.addEventListener("pointerdown",onToolPointerCapture,true);renderer.domElement.addEventListener("pointerdown",onDown);renderer.domElement.addEventListener("pointermove",onMove);renderer.domElement.addEventListener("pointerup",onUp);renderer.domElement.addEventListener("pointercancel",onUp);
  window.addEventListener("pointerup",onUp);window.addEventListener("pointercancel",onUp);
  setGuest("rocky");setStep("steam");$("loading").classList.add("hide");animate();updateStats();updateSoundButtons();updateCozyModeButton();
  renderer.domElement.addEventListener("keydown",onSceneKey);
@@ -270,12 +270,13 @@ function previewToolCursor(){
 }
 function setStep(s){
  step=s;if(s!=="extract")$("toolCursor").classList.remove("active","pressing");document.querySelectorAll(".step").forEach(b=>{const order=["steam","extract","aftercare","result"];b.classList.toggle("active",b.dataset.step===s);b.classList.toggle("done",order.indexOf(b.dataset.step)<order.indexOf(s))});
+ updateSceneHelp();
  $("dockTools").style.display=s==="extract"?"grid":"none";
  $("steamActions").classList.toggle("hidden",s!=="steam");$("extractActions").classList.toggle("hidden",s!=="extract");$("careActions").classList.toggle("hidden",s!=="aftercare");$("resultActions").classList.toggle("hidden",s!=="result");
  if(s==="extract")previewToolCursor();
  const data={
  steam:["Passo 1 · Vapor","Passe a toalha aquecida pela região do nariz."],
- extract:["Passo 2 · Extração","Selecione os cravos e use as ferramentas para removê-los."],
+ extract:["Passo 2 · Extração","Clique/toque e deslize a ferramenta sobre os cravos para removê-los."],
  aftercare:["Passo 3 · Pós-cuidado","Aplique tônico refrescante e uma máscara calmante."],
  result:["Passo 4 · Resultado","Confira sua limpeza e salve a sessão no álbum."]
  }[s];$("instructionTitle").textContent=data[0];$("instructionText").textContent=data[1];
@@ -303,20 +304,35 @@ function zoom(f){const dir=camera.position.clone().sub(controls.target);dir.mult
 function toggleTouch(){touchMode=!touchMode;$("touchSqueeze").classList.toggle("active",touchMode);$("touchModeBtn").textContent=touchMode?"☝ Modo touch: ligado":"☝ Modo touch: desligado";toast(touchMode?"Use ferramentas por toque ou pressione os dois lados.":"Modo touch desativado")}
 function padDown(e,side){e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);activePads.add(side);e.currentTarget.classList.add("pressed");$("toolCursor").classList.add("pressing");if(activePads.size===2&&selected)startExtract(selected)}
 function padUp(e){activePads.clear();document.querySelectorAll(".squeeze-pad").forEach(b=>b.classList.remove("pressed"));$("toolCursor").classList.remove("pressing");isExtracting=false}
+function onToolPointerCapture(e){
+ if(step!=="extract"||e.pointerType!=="touch")return;
+ if(activeToolPointerId!==null&&activeToolPointerId!==e.pointerId){e.preventDefault();return}
+ activeToolPointerId=e.pointerId;controls.enabled=false;e.preventDefault();renderer.domElement.setPointerCapture(e.pointerId);
+}
 function onDown(e){
+ if(activeToolPointerId!==null&&e.pointerType==="touch"&&e.pointerId!==activeToolPointerId)return;
  pointerDown=true;
  if(step==="steam"){if(steamArmed)steamSweep();return;}
  if(step==="extract"){showToolCursor(e.clientX,e.clientY);$("toolCursor").classList.add("pressing")}
  const hit=pick(e);if(hit){selectPlug(hit);controls.enabled=false;if(step==="extract"&&tool!=="strip"&&tool!=="tissue")startExtract(hit);if(step==="extract"&&tool==="strip")removeGroup(hit);if(step==="extract"&&tool==="tissue")cleanLoose()}
 }
 function onMove(e){
+ if(activeToolPointerId!==null&&e.pointerType==="touch"&&e.pointerId!==activeToolPointerId)return;
  if(step==="extract")showToolCursor(e.clientX,e.clientY);
  if(!pointerDown)return;
  if(step==="steam"&&steamArmed){steamSweep();return;}
- if(step==="extract"&&(tool==="scraper"||tool==="vacuum")&&selected){const hit=pick(e);if(hit&&hit!==selected){selectPlug(hit);startExtract(hit)}}
- if(step==="extract"&&tool==="strip"&&selected){const hit=pick(e);if(hit)selectPlug(hit);if(selected)removeGroup(selected)}
+ if(step==="extract"){
+  if(tool==="tissue")return;
+  const hit=pick(e);if(!hit){isExtracting=false;return}
+  if(hit!==selected)selectPlug(hit);
+  if(tool==="strip"){removeGroup(hit);return}
+  startExtract(hit);
+ }
 }
-function onUp(){pointerDown=false;isExtracting=false;controls.enabled=true;$("toolCursor").classList.remove("pressing")}
+function onUp(e){
+ if(activeToolPointerId!==null&&e&&e.pointerId!==activeToolPointerId)return;
+ activeToolPointerId=null;pointerDown=false;isExtracting=false;controls.enabled=true;$("toolCursor").classList.remove("pressing");
+}
 function steamSweep(){
  const previous=steamProgress;steamProgress=Math.min(100,steamProgress+2.2);
  if(Math.floor(previous/6)!==Math.floor(steamProgress/6))spawnSteamPuff();
@@ -471,7 +487,12 @@ function newRound(){
 }
 function resize(){
  const target=root.parentElement===homeScene?homeScene:sceneWrap,w=target.clientWidth,h=target.clientHeight;
- if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+ if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);updateSceneHelp();
+}
+function updateSceneHelp(){
+ $("sceneHelp").textContent=step==="extract"
+  ?(window.matchMedia("(max-width: 760px)").matches?"Deslize a ferramenta sobre os cravos":"Clique e arraste sobre os cravos; arraste fora deles para girar")
+  :"Arraste para girar · scroll para aproximar";
 }
 function onSceneKey(event){
  const offset=camera.position.clone().sub(controls.target),spherical=new THREE.Spherical().setFromVector3(offset);
