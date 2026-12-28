@@ -185,11 +185,16 @@
         </div>
         <label class="volume-control">Sensibilidade da câmera <output id="cameraSensitivityValue">80%</output><input id="cameraSensitivity" type="range" min="40" max="160" value="80"></label>
         <div class="room-theme-picker">
-          <div class="side-title"><span>LUZ DO ESTÚDIO</span><span id="themeProgress">1 de 3</span></div>
+          <div class="side-title"><span>LUZ DO ESTÚDIO</span><span id="themeProgress">0 sessões</span></div>
           <div class="room-theme-options">
             <button data-room-theme="spa" aria-pressed="true">Spa</button>
             <button data-room-theme="aurora" aria-pressed="false">Aurora <small>3 sessões</small></button>
             <button data-room-theme="moon" aria-pressed="false">Luar <small>6 sessões</small></button>
+            <button data-room-theme="garden" aria-pressed="false">Jardim <small>10 sessões</small></button>
+          </div>
+          <div class="studio-evolution" aria-live="polite">
+            <div class="studio-evolution-heading"><strong id="studioLevel">Nível 1 · Spa</strong><span id="studioNextUnlock">Faltam 3 sessões para Aurora</span></div>
+            <div class="studio-progress-track" id="studioProgressTrack" role="progressbar" aria-label="Progresso para a próxima evolução do estúdio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="studioProgressBar"></i></div>
           </div>
         </div>
         <p class="setting-hint">O modo aconchegante aproxima a câmera, pausa o tempo e deixa você avançar sem meta mínima. Temas novos são desbloqueados ao concluir sessões neste aparelho.</p>

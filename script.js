@@ -23,7 +23,8 @@ const defaults={...adjust};
 const roomThemes={
  spa:{label:"Spa",gradient:"radial-gradient(ellipse at 50% 40%, #f3e5dc 0, #e1c9ba 58%, #ceb2a3 100%)",key:0xffeadc,fill:0xd8d7dc,rim:0xffc7aa},
  aurora:{label:"Aurora",gradient:"radial-gradient(ellipse at 50% 40%, #f4e9ec 0, #d8cbdc 58%, #b8a9c2 100%)",key:0xffdccc,fill:0xc6c7f5,rim:0xd4a9ff,sessions:3},
- moon:{label:"Luar",gradient:"radial-gradient(ellipse at 50% 40%, #55505d 0, #363744 58%, #20232f 100%)",key:0xc9d6ff,fill:0x8795c9,rim:0x8db5ff,sessions:6}
+ moon:{label:"Luar",gradient:"radial-gradient(ellipse at 50% 40%, #55505d 0, #363744 58%, #20232f 100%)",key:0xc9d6ff,fill:0x8795c9,rim:0x8db5ff,sessions:6},
+ garden:{label:"Jardim",gradient:"radial-gradient(ellipse at 50% 40%, #edf1df 0, #ccd6b8 58%, #a3b091 100%)",key:0xf0f0d7,fill:0xc5ddc1,rim:0xb8d991,sessions:10}
 };
 const toolData={
  pusher:{name:"Cureta",hint:"Apoie a cureta ao lado do cravo e mantenha a pressão até extraí-lo.",holdSeconds:1.15,pressure:1,precision:1.0},
@@ -128,7 +129,7 @@ function addPore(point,surfaceNormal,size){
  pore.position.copy(point);pore.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),surfaceNormal);pore.scale.set(1,.8,.2);faceGroup.add(pore);pores.push(pore);
 }
 function createPores(){
- clearDetails();const total=Number(adjust.density);const n=Math.round(total*(guest==="rocky"?.34:guest==="momo"?.42:.23));
+ clearDetails();const total=Number(adjust.density),densityFactor=guest==="rocky"?.34:guest==="momo"?.42:.23,n=Math.max(12,Math.round(total*densityFactor*(.86+Math.random()*.28)));
  for(let i=0;i<total;i++){
   const size=.006+(adjust.poreSize/100)*.013;
   const surface=sampleFaceSurface(Math.random()<.55?"nose":"front")||sampleFaceSurface("front");
@@ -151,16 +152,18 @@ function createPores(){
 }
 function addPlugAt(position,surfaceNormal,i,sizeScale){
  const group=new THREE.Group();group.position.copy(position);group.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),surfaceNormal);
- const base=(.012+Math.random()*.012+(adjust.plugLength/100)*.014)*sizeScale;
+ const rareDeepPlug=Math.random()<.12,base=(.012+Math.random()*.012+(adjust.plugLength/100)*.014)*sizeScale*(rareDeepPlug?1.28:.9+Math.random()*.2);
  const dark=adjust.plugDark/100;
  const col=guest==="momo"?0xa47b6b:guest==="luna"?0x65463e:guests[guest].dark;
  const rim=new THREE.Mesh(new THREE.SphereGeometry(base*1.55,14,10),new THREE.MeshStandardMaterial({color:0x9f6862,roughness:.95}));
  rim.scale.set(1,1,.25);group.add(rim);
- const plugMat=new THREE.MeshStandardMaterial({color:col,roughness:.64,metalness:.02});
+ const plugColor=new THREE.Color(col).lerp(new THREE.Color(0x9b766b),(1-dark)*.4).offsetHSL(0,0,(Math.random()-.5)*.12);
+ const plugMat=new THREE.MeshStandardMaterial({color:plugColor,roughness:.64,metalness:.02});
  const plug=new THREE.Mesh(new THREE.SphereGeometry(base,18,14),plugMat);plug.scale.set(.8,.8,.82);plug.position.z=base*.3;group.add(plug);
  // A curved, tapered plug stem creates a visible extraction silhouette.
  const stem=new THREE.Mesh(new THREE.CylinderGeometry(base*.18,base*.48,base*2.1,10),plugMat);stem.rotation.x=Math.PI/2;stem.position.z=base*.9;stem.visible=false;group.add(stem);
- group.userData={index:i,progress:0,base,plug,rim,stem,removed:false,hardness:adjust.hardness/100,length:base*2.1};faceGroup.add(group);plugs.push(group);
+ const hardness=Math.max(.2,Math.min(1,adjust.hardness/100+(rareDeepPlug ? .2 : (Math.random()-.5)*.24)));
+ group.userData={index:i,progress:0,base,plug,rim,stem,removed:false,hardness,length:base*2.1};faceGroup.add(group);plugs.push(group);
 }
 function clearDetails(){
  [...pores,...plugs,...spots].forEach(o=>{o.parent?.remove(o);o.traverse?.(x=>{x.geometry?.dispose();if(x.material?.dispose)x.material.dispose()})});
@@ -258,6 +261,15 @@ function refreshImmersionControls(){
  });
  applyMobilePreferences();
  $("themeProgress").textContent=`${completedSessionCount} ${completedSessionCount===1?"sessão":"sessões"}`;
+ const themes=Object.entries(roomThemes).sort((a,b)=>(a[1].sessions||0)-(b[1].sessions||0));
+ const unlockedThemes=themes.filter(([,config])=>!config.sessions||completedSessionCount>=config.sessions);
+ const latestUnlocked=unlockedThemes[unlockedThemes.length-1][1],nextTheme=themes.find(([,config])=>config.sessions&&completedSessionCount<config.sessions);
+ const previousThreshold=latestUnlocked.sessions||0;
+ const studioProgress=nextTheme?Math.min(100,((completedSessionCount-previousThreshold)/(nextTheme[1].sessions-previousThreshold))*100):100;
+ $("studioLevel").textContent=`Nível ${unlockedThemes.length} · ${latestUnlocked.label}`;
+ $("studioProgressBar").style.width=`${studioProgress}%`;
+ $("studioProgressTrack").setAttribute("aria-valuenow",String(Math.round(studioProgress)));
+ $("studioNextUnlock").textContent=nextTheme?`Faltam ${nextTheme[1].sessions-completedSessionCount} ${nextTheme[1].sessions-completedSessionCount===1?"sessão":"sessões"} para ${nextTheme[1].label}`:"Estúdio totalmente atualizado";
  $("sessionCoach").classList.toggle("hidden",!guidedTipsEnabled);
  updateToolHelpVisibility();
  updateCoachmark();
@@ -295,7 +307,7 @@ function applySessionProgress(){
  try{localStorage.setItem("skinMasterProgress",JSON.stringify(progress))}
  catch(error){console.error("Não foi possível salvar o progresso local.",error);toast("O progresso não pôde ser salvo neste navegador.")}
  const unlocked=[];
- [3,6].forEach((threshold,index)=>{if(previousSessions<threshold&&completedSessionCount>=threshold)unlocked.push(roomThemes[index===0?"aurora":"moon"].label)});
+ [[3,"aurora"],[6,"moon"],[10,"garden"]].forEach(([threshold,key])=>{if(previousSessions<threshold&&completedSessionCount>=threshold)unlocked.push(roomThemes[key].label)});
  refreshImmersionControls();
  if(unlocked.length)return `${completedSessionCount} sessões concluídas · tema ${unlocked.join(" e ")} desbloqueado!`;
  return `${completedSessionCount} ${completedSessionCount===1?"ritual concluído":"rituais concluídos"} neste aparelho.`;
@@ -584,7 +596,7 @@ function onMove(e){
   if(tool==="tissue"){wipeSpotsAlongPath(from,to,e);lastPoint=to;return}
   if(tool==="scraper"){
    const scraped=findPlugsAlongPath(from,to,e.pointerType==="touch"?18:12);
-   if(scraped.length)queueExtractionTargets(scraped.map(target=>target.plug));
+   if(scraped.length)queueExtractionTargets(scraped);
    lastPoint=to;return;
   }
   if(tool==="tweezers"&&activeGesturePlug&&!activeGesturePlug.userData.removed&&toolPressOrigin&&toolPressOrigin.y-e.clientY>=18){
@@ -646,8 +658,8 @@ function vacuumSweep(start,end,e){
   spawnSuctionPuff(hit.point,hit.normal);
  }
  const targets=findPlugsAlongPath(start,end,e.pointerType==="touch"?34:22),endpoint=pick(e);
- if(endpoint&&!targets.some(target=>target.plug===endpoint))targets.push({plug:endpoint,amount:1});
- if(targets.length)queueExtractionTargets(targets.slice(0,4).map(target=>target.plug));
+ if(endpoint&&!targets.includes(endpoint))targets.push(endpoint);
+ if(targets.length)queueExtractionTargets(targets.slice(0,4));
  vacuumProgress=Math.round(vacuumCoverage.size/6*100);$("stageProgress").style.width=vacuumProgress+"%";$("stageProgressLabel").textContent=vacuumProgress+"%";
  if(vacuumCoverage.size===6&&plugs.every(plug=>plug.userData.removed))completeSuction();
 }
@@ -816,17 +828,22 @@ function continueQueuedExtraction(){
 }
 function makeSpot(p){const spot=new THREE.Mesh(new THREE.SphereGeometry(p.userData.base*1.5,12,8),new THREE.MeshStandardMaterial({color:0xb77972,transparent:true,opacity:.52,roughness:1}));spot.position.copy(p.position);spot.quaternion.copy(p.quaternion);spot.scale.set(1,1,.15);faceGroup.add(spot);spots.push(spot)}
 function spawnExtractionParticles(p){
- for(let i=0;i<4;i++){
-  const mesh=new THREE.Mesh(new THREE.SphereGeometry(p.userData.base*.16,8,6),new THREE.MeshStandardMaterial({color:p.userData.plug.material.color,roughness:.7,transparent:true,opacity:.9}));
-  mesh.position.copy(p.position);mesh.position.x+=(Math.random()-.5)*p.userData.base;mesh.position.y+=(Math.random()-.5)*p.userData.base;faceGroup.add(mesh);
-  particles.push({mesh,velocity:new THREE.Vector3((Math.random()-.5)*.12,.08+Math.random()*.16,(Math.random()-.5)*.08),age:0,lifetime:.28+Math.random()*.2});
+ const base=p.userData.base;
+ const ring=new THREE.Mesh(new THREE.RingGeometry(base*.7,base,24),new THREE.MeshBasicMaterial({color:0xffd9a8,transparent:true,opacity:.82,depthWrite:false,side:THREE.DoubleSide}));
+ ring.position.copy(p.position).add(new THREE.Vector3(0,0,base*.22).applyQuaternion(p.quaternion));ring.quaternion.copy(p.quaternion);faceGroup.add(ring);
+ particles.push({mesh:ring,kind:"extraction-ring",velocity:new THREE.Vector3(),age:0,lifetime:.48});
+ for(let i=0;i<6;i++){
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(base*.32,8,6),new THREE.MeshStandardMaterial({color:p.userData.plug.material.color,roughness:.7,transparent:true,opacity:.95}));
+  mesh.position.copy(p.position);mesh.position.x+=(Math.random()-.5)*base;mesh.position.y+=(Math.random()-.5)*base;faceGroup.add(mesh);
+  particles.push({mesh,kind:"extraction",velocity:new THREE.Vector3((Math.random()-.5)*.2,.1+Math.random()*.22,(Math.random()-.5)*.12),age:0,lifetime:.42+Math.random()*.2});
  }
 }
 function updateParticles(delta){
  for(let i=particles.length-1;i>=0;i--){
   const particle=particles[i];particle.age+=delta;
   particle.mesh.position.addScaledVector(particle.velocity,delta);
-  if(particle.kind==="steam"){particle.mesh.scale.setScalar(particle.initialScale*(1+particle.age*1.35));particle.mesh.material.opacity=.38*Math.max(0,1-particle.age/particle.lifetime)}
+  if(particle.kind==="extraction-ring"){const progress=particle.age/particle.lifetime;particle.mesh.scale.setScalar(1+progress*2.4);particle.mesh.material.opacity=.82*(1-progress)}
+  else if(particle.kind==="steam"){particle.mesh.scale.setScalar(particle.initialScale*(1+particle.age*1.35));particle.mesh.material.opacity=.38*Math.max(0,1-particle.age/particle.lifetime)}
   else if(particle.kind==="care"||particle.kind==="tonic"||particle.kind==="mask"){particle.mesh.scale.set(particle.initialScale*(1+particle.age*.2),particle.initialScale*.72,1);particle.mesh.material.opacity=.34*Math.max(0,1-particle.age/particle.lifetime)}
   else{particle.velocity.y-=.35*delta;particle.mesh.material.opacity=Math.max(0,1-particle.age/particle.lifetime)}
   if(particle.age>=particle.lifetime){

@@ -34,7 +34,9 @@ Não é um produto comercial. É um projeto pessoal, desenvolvido com carinho e 
 - 🎧 Sons por ferramenta, ambiente opcional e vibração ajustável quando suportada.
 - 🧭 Tutorial na primeira sessão e dicas para cada etapa.
 - 🤳 Câmera travável, sensibilidade ajustável e controles para canhotos.
-- 🌅 Temas de iluminação desbloqueáveis conforme sessões concluídas.
+- 🌅 Evolução do estúdio com quatro temas de iluminação desbloqueados por sessões concluídas.
+- 🎲 Cada sessão varia a quantidade, posição, tamanho, tom e resistência dos cravos sem sair das regiões válidas do rosto.
+- ✨ Extrações com progresso gradual, partículas e um pulso visual ao concluir cada cravo.
 - 📲 Instalação como app e cache para abrir o ritual sem conexão após o primeiro carregamento online.
 - ⚡ Qualidade 3D adaptada ao celular para uma experiência mais fluida.
 

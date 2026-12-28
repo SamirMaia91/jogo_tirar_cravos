@@ -1478,7 +1478,7 @@ a:focus-visible,
 .room-theme-options {
   display: grid;
   gap: 6px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .room-theme-options button {
@@ -1513,6 +1513,45 @@ a:focus-visible,
 
 .room-theme-options small[hidden] {
   display: none;
+}
+
+.studio-evolution {
+  margin-top: 10px;
+}
+
+.studio-evolution-heading {
+  align-items: center;
+  color: #806858;
+  display: flex;
+  font-size: 8px;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.studio-evolution-heading strong {
+  color: #78503d;
+  font-size: 9px;
+}
+
+.studio-evolution-heading span {
+  text-align: right;
+}
+
+.studio-progress-track {
+  background: #eadbd2;
+  border-radius: 999px;
+  height: 5px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.studio-progress-track i {
+  background: linear-gradient(90deg, #c89576, #9e6049);
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  transition: width 350ms ease;
+  width: 0;
 }
 
 .session-milestone {
