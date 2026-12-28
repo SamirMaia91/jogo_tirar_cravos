@@ -26,8 +26,17 @@ Não é um produto comercial. É um projeto pessoal, desenvolvido com carinho e 
 - 👆 Controles por toque para jogar no celular.
 - 🖱️ Controles com mouse para computadores.
 - 🎨 Opções de estilos visuais.
-- ✨ Etapas de preparação, extração e cuidados com a pele.
+- ✨ Ritual guiado: tônico emoliente, extração, sucção, tônico facial calmante e máscara hidratante.
+- 🧰 Cureta, espátula, extrator, máscara removedora e sugador com gestos próprios.
+- ⏳ Todas as extrações são progressivas enquanto o gesto é mantido; se soltar, o cravo atual continua de onde parou. Ferramentas de área processam os cravos em sequência.
+- 🧴 Tônicos e máscara aplicados por movimentos no rosto, com progresso por área e efeitos visuais.
 - 📸 Registro de resultados e sessões.
+- 🎧 Sons por ferramenta, ambiente opcional e vibração ajustável quando suportada.
+- 🧭 Tutorial na primeira sessão e dicas para cada etapa.
+- 🤳 Câmera travável, sensibilidade ajustável e controles para canhotos.
+- 🌅 Temas de iluminação desbloqueáveis conforme sessões concluídas.
+- 📲 Instalação como app e cache para abrir o ritual sem conexão após o primeiro carregamento online.
+- ⚡ Qualidade 3D adaptada ao celular para uma experiência mais fluida.
 
 ## 🛠️ Tecnologias utilizadas
 
@@ -41,9 +50,15 @@ Não é um produto comercial. É um projeto pessoal, desenvolvido com carinho e 
 
 ## 📱 Experiência mobile
 
-O projeto foi pensado principalmente para celulares.
+O projeto foi pensado principalmente para celulares: os alvos de toque são amplos, a câmera pode ser travada ou ajustada, e o modo canhoto reposiciona os controles.
 
 A ideia é permitir que a jogadora utilize a tela sensível ao toque para interagir com as ferramentas e realizar as extrações, tornando a experiência mais intuitiva e divertida.
+
+Som, vibração, sensibilidade da câmera, modo canhoto e dicas podem ser ajustados durante a sessão. O progresso e as preferências ficam salvos apenas no navegador usado para jogar.
+
+O jogo pode ser instalado pelo botão **Instalar** quando o navegador oferecer essa opção. Para uso offline, abra o jogo uma vez com conexão e deixe o carregamento terminar; os arquivos do app e os módulos 3D usados ficam em cache neste aparelho.
+
+O ritual e as reações da pele são simulações visuais de entretenimento, não instruções nem recomendações dermatológicas.
 
 ## 🚀 Como executar
 

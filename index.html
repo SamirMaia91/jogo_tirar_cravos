@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5eee8">
+<meta name="description" content="Um ritual de skincare em 3D para jogar no celular.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/skin-master-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/skin-master-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <title>Skin Master — Pore Care Studio</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="experience.css">
@@ -16,7 +21,7 @@
   <header class="home-bar">
     <a class="home-brand" href="#" aria-label="Skin Master início"><span>✳</span> SKIN MASTER <small>PORE CARE STUDIO</small></a>
     <div class="home-links">
-      <button id="homeAlbum">Álbum</button><button id="homeLeaderboard">Placar</button><button id="homeGuide">Guia</button>
+      <button id="homeAlbum">Álbum</button><button id="homeLeaderboard">Placar</button><button id="homeGuide">Guia</button><button class="home-install" id="homeInstallBtn" hidden>Instalar app</button>
       <button class="home-sound" id="homeSound">♫ Som ligado</button>
     </div>
   </header>
@@ -25,7 +30,7 @@
     <div class="home-copy">
       <div class="home-message"><p class="home-eyebrow">UM RITUAL DE CUIDADO EM 3D</p>
       <h1>Um momento para<br><em>respirar e cuidar.</em></h1>
-      <p class="home-intro">Prepare a pele, explore cada detalhe e conclua sua rotina no seu ritmo.</p></div>
+      <p class="home-intro">Tônico emoliente, extração, sucção e uma máscara hidratante — no seu ritmo.</p></div>
       <div class="home-controls">
       <div class="home-guests" role="group" aria-label="Escolha um perfil de pele">
         <button class="home-guest active" data-home-guest="rocky"><b>Rocky</b><small>Cravos profundos</small></button>
@@ -44,7 +49,7 @@
 <div class="app-shell game-screen hidden" id="gameScreen">
   <header class="topbar">
     <a class="brand" href="#"><span class="brand-symbol">✳</span><span><b>SKIN<span>MASTER</span></b><small>PORE CARE STUDIO</small></span></a>
-    <div class="top-meta"><span class="live">● SESSÃO 3D</span><button class="ghost-btn" id="soundBtn">♫ Som ligado</button><button class="ghost-btn" id="guideBtn">? Guia</button><button class="ghost-btn" id="panelToggle" aria-expanded="false">Mais detalhes</button></div>
+    <div class="top-meta"><span class="live">● RITUAL 3D</span><button class="ghost-btn" id="installBtn" hidden>Instalar</button><button class="ghost-btn" id="soundBtn">♫ Som ligado</button><button class="ghost-btn" id="guideBtn">? Guia</button><button class="ghost-btn" id="panelToggle" aria-expanded="false">Mais detalhes</button></div>
   </header>
 
   <main class="game-layout">
@@ -57,13 +62,17 @@
       <div class="stage-shell">
         <div class="stage-top">
           <div class="stepper">
-            <button class="step active" data-step="steam"><i>1</i><span>Vapor</span></button>
+            <button class="step active" data-step="steam"><i>1</i><span>Amolecer</span></button>
             <span class="step-line"></span>
             <button class="step" data-step="extract"><i>2</i><span>Extração</span></button>
             <span class="step-line"></span>
-            <button class="step" data-step="aftercare"><i>3</i><span>Pós-cuidado</span></button>
+            <button class="step" data-step="suction"><i>3</i><span>Sugador</span></button>
             <span class="step-line"></span>
-            <button class="step" data-step="result"><i>4</i><span>Resultado</span></button>
+            <button class="step" data-step="aftercare"><i>4</i><span>Tônico</span></button>
+            <span class="step-line"></span>
+            <button class="step" data-step="mask"><i>5</i><span>Máscara</span></button>
+            <span class="step-line"></span>
+            <button class="step" data-step="result"><i>6</i><span>Final</span></button>
           </div>
           <div class="stage-tools">
             <button id="adjustBtn" class="small-btn" aria-label="Abrir ajustes da sessão">⚙ Ajustar</button>
@@ -95,29 +104,38 @@
         </div>
 
         <div class="stage-bottom">
-          <div class="stage-instruction"><span class="pulse"></span><b id="instructionTitle">Passo 1 · Vapor</b><small id="instructionText">Passe a toalha aquecida pela região do nariz.</small></div>
+          <div class="stage-instruction"><span class="pulse"></span><b id="instructionTitle">Passo 1 · Tônico emoliente</b><small id="instructionText">Aplique o tônico com movimentos suaves pelo rosto.</small></div>
           <div class="stage-progress"><div><span id="stageProgressLabel">0%</span><small>PROGRESSO</small></div><div class="progress-line"><i id="stageProgress"></i></div></div>
         </div>
       </div>
 
       <div class="action-dock" id="actionDock">
         <div class="dock-tools" id="dockTools">
-          <button class="dock-tool active" data-tool="pusher" aria-pressed="true"><span>⊙</span><b>Empurrador</b></button>
-          <button class="dock-tool" data-tool="scraper" aria-pressed="false"><span>▱</span><b>Raspador</b></button>
-          <button class="dock-tool" data-tool="vacuum" aria-pressed="false"><span>◉</span><b>Vácuo</b></button>
-          <button class="dock-tool" data-tool="tweezers" aria-pressed="false"><span>⌁</span><b>Pinça</b></button>
-          <button class="dock-tool" data-tool="strip" aria-pressed="false"><span>▰</span><b>Adesivo</b></button>
-          <button class="dock-tool" data-tool="tissue" aria-pressed="false"><span>▧</span><b>Lenço</b></button>
+          <button class="dock-tool active" data-tool="pusher" aria-pressed="true"><span>⊙</span><b>Cureta</b></button>
+          <button class="dock-tool" data-tool="scraper" aria-pressed="false"><span>▱</span><b>Espátula</b></button>
+          <button class="dock-tool" data-tool="tweezers" aria-pressed="false"><span>⌁</span><b>Extrator</b></button>
+          <button class="dock-tool" data-tool="strip" aria-pressed="false"><span>▰</span><b>Máscara</b></button>
+          <button class="dock-tool" data-tool="vacuum" aria-pressed="false"><span>◉</span><b>Sugador</b></button>
         </div>
+        <aside class="session-coach hidden" id="sessionCoach" aria-live="polite">
+          <div><small id="coachEyebrow">RITUAL GUIADO</small><b id="coachTitle"></b><p id="coachText"></p></div>
+          <button id="dismissCoach" aria-label="Desativar dicas guiadas">×</button>
+        </aside>
         <p class="tool-help hidden" id="toolHelp" aria-live="polite">Empurrador: toque e segure sobre um cravo ou deslize para o próximo.</p>
         <div class="step-actions" id="steamActions">
-          <button class="secondary-btn" id="skipSteam">Pular vapor</button><button class="primary-btn" id="steamBtn">Iniciar vapor <span>→</span></button>
+          <button class="secondary-btn" id="skipSteam">Pular etapa</button><button class="primary-btn" id="steamBtn" aria-pressed="false" aria-label="Aplicar tônico emoliente"><b id="steamLabel">Aplicar tônico</b><span>→</span></button>
         </div>
         <div class="step-actions hidden" id="extractActions">
-          <button class="secondary-btn" id="touchModeBtn" aria-pressed="false">☝ Toque: desligado</button><button class="secondary-btn" id="skipExtraction" aria-label="Pular extração e ir ao pós-cuidado">Pular</button><button class="primary-btn" id="nextAftercare" disabled><span id="nextActionLabel">Continue · 0%</span><span>→</span></button>
+          <button class="secondary-btn" id="touchModeBtn" aria-pressed="false">☝ Toque: desligado</button><button class="secondary-btn" id="skipExtraction" aria-label="Pular extração e ir à sucção">Pular extração</button><button class="primary-btn" id="nextAftercare" disabled><span id="nextActionLabel">Ir para sucção · 0%</span><span>→</span></button>
+        </div>
+        <div class="step-actions hidden" id="vacuumActions">
+          <button class="secondary-btn" id="skipVacuum">Pular sucção</button><button class="primary-btn" id="vacuumBtn" aria-pressed="false" aria-label="Ligar sugador"><b id="vacuumLabel">Ligar sugador</b><span>→</span></button>
         </div>
         <div class="step-actions hidden" id="careActions">
-          <button class="secondary-btn" id="tonerBtn">◌ Tônico</button><button class="primary-btn" id="maskBtn">Aplicar máscara <span>→</span></button>
+          <button class="secondary-btn" id="skipCare">Pular tônico</button><button class="primary-btn" id="careClothBtn" aria-pressed="false"><b id="careClothLabel">Aplicar tônico calmante</b><span>→</span></button>
+        </div>
+        <div class="step-actions hidden" id="maskActions">
+          <button class="secondary-btn" id="skipMask">Pular máscara</button><button class="primary-btn" id="applyMaskBtn" aria-pressed="false"><b id="maskLabel">Aplicar máscara</b><span>→</span></button>
         </div>
         <div class="step-actions hidden" id="resultActions">
           <button class="secondary-btn" id="albumBtn">▣ Álbum</button><button class="primary-btn" id="finishBtn">Finalizar sessão <span>→</span></button>
@@ -157,7 +175,24 @@
         </div>
         <button class="secondary-btn full cozy-toggle" id="cozyModeBtn" aria-pressed="false">☾ Ativar modo aconchegante</button>
         <label class="volume-control">Volume ASMR <output id="soundVolumeValue">45%</output><input id="soundVolume" type="range" min="0" max="100" value="45"></label>
-        <p class="setting-hint">O modo aconchegante aproxima a câmera, pausa o tempo e deixa você avançar sem meta mínima.</p>
+        <label class="volume-control">Intensidade da vibração <output id="hapticStrengthValue">75%</output><input id="hapticStrength" type="range" min="30" max="120" value="75"></label>
+        <div class="studio-toggles" aria-label="Preferências imersivas">
+          <button class="secondary-btn full" id="ambienceBtn" aria-pressed="true">♫ Ambiente sonoro: ligado</button>
+          <button class="secondary-btn full" id="hapticsBtn" aria-pressed="true">〰 Vibração: ligada</button>
+          <button class="secondary-btn full" id="guidedTipsBtn" aria-pressed="true">✦ Dicas guiadas: ligadas</button>
+          <button class="secondary-btn full" id="lockCameraBtn" aria-pressed="false">⌖ Travar câmera: desligado</button>
+          <button class="secondary-btn full" id="leftHandBtn" aria-pressed="false">☜ Modo canhoto: desligado</button>
+        </div>
+        <label class="volume-control">Sensibilidade da câmera <output id="cameraSensitivityValue">80%</output><input id="cameraSensitivity" type="range" min="40" max="160" value="80"></label>
+        <div class="room-theme-picker">
+          <div class="side-title"><span>LUZ DO ESTÚDIO</span><span id="themeProgress">1 de 3</span></div>
+          <div class="room-theme-options">
+            <button data-room-theme="spa" aria-pressed="true">Spa</button>
+            <button data-room-theme="aurora" aria-pressed="false">Aurora <small>3 sessões</small></button>
+            <button data-room-theme="moon" aria-pressed="false">Luar <small>6 sessões</small></button>
+          </div>
+        </div>
+        <p class="setting-hint">O modo aconchegante aproxima a câmera, pausa o tempo e deixa você avançar sem meta mínima. Temas novos são desbloqueados ao concluir sessões neste aparelho.</p>
         <button class="secondary-btn full" id="refillBtn">Recriar poros com ajustes</button>
         <button class="text-btn" id="resetAdjust">Restaurar padrão</button>
       </section>
@@ -181,9 +216,9 @@
   <footer class="footer"><span>SKIN MASTER · EXPERIÊNCIA 3D INTERATIVA</span><span>Modelo: <a href="https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith">Lee Perry-Smith</a> · <a href="assets/LeePerrySmith_License.txt">CC BY 3.0</a></span><span>Simulação de entretenimento, não é procedimento dermatológico real.</span></footer>
 </div>
 
-<div class="modal hidden" id="resultModal"><div class="modal-box"><button class="modal-x" data-close="resultModal">×</button><div class="kicker">SESSÃO CONCLUÍDA</div><h2>Uma limpeza de respeito.</h2><div class="result-grid"><div><small>CRAVOS REMOVIDOS</small><b id="resultRemoved">0</b></div><div><small>LIMPEZA</small><b id="resultClean">0%</b></div><div><small>MAIOR EXTRAÇÃO</small><b id="resultLongest">0.0 mm</b></div><div><small>PONTUAÇÃO</small><b id="resultScore">0</b></div></div><div class="before-after"><div><span>ANTES</span><div class="mini-view" id="beforeView"></div></div><div><span>DEPOIS</span><div class="mini-view" id="afterView"></div></div></div><button class="primary-btn full" id="saveAlbum">Salvar no álbum</button><button class="secondary-btn full" id="playAgain">Jogar novamente</button></div></div>
+<div class="modal hidden" id="resultModal"><div class="modal-box"><button class="modal-x" data-close="resultModal">×</button><div class="kicker">SESSÃO CONCLUÍDA</div><h2>Uma limpeza de respeito.</h2><div class="result-grid"><div><small>CRAVOS REMOVIDOS</small><b id="resultRemoved">0</b></div><div><small>LIMPEZA</small><b id="resultClean">0%</b></div><div><small>MAIOR EXTRAÇÃO</small><b id="resultLongest">0.0 mm</b></div><div><small>PONTUAÇÃO</small><b id="resultScore">0</b></div></div><p class="session-milestone" id="sessionMilestone" aria-live="polite"></p><div class="before-after"><div><span>ANTES</span><div class="mini-view" id="beforeView"></div></div><div><span>DEPOIS</span><div class="mini-view" id="afterView"></div></div></div><button class="primary-btn full" id="saveAlbum">Salvar no álbum</button><button class="secondary-btn full" id="playAgain">Jogar novamente</button></div></div>
 <div class="modal hidden" id="albumModal"><div class="modal-box"><button class="modal-x" data-close="albumModal">×</button><div class="kicker">SUAS MEMÓRIAS</div><h2>Álbum de sessões</h2><div id="albumGrid" class="album-grid"></div><button class="secondary-btn full" data-close="albumModal">Fechar</button></div></div>
-<div class="modal hidden" id="guideModal"><div class="modal-box"><button class="modal-x" data-close="guideModal">×</button><div class="kicker">GUIA RÁPIDO</div><h2>Como jogar</h2><ol class="guide-list"><li><b>Vapor:</b> aqueça a pele deslizando a toalha sobre o nariz.</li><li><b>Extração:</b> escolha uma ferramenta e toque/arraste sobre os cravos. Remova 40% para concluir ou use “Pular etapa”.</li><li><b>Ferramentas:</b> pinça para alvos individuais, vácuo para grupos, adesivo para vários poros.</li><li><b>Celular:</b> arraste a ferramenta pela pele; use os controles touch ou ative a pressão com dois dedos.</li><li><b>Pós-cuidado:</b> aplique tônico e máscara para concluir a sessão.</li></ol><button class="primary-btn full" data-close="guideModal">Entendi</button></div></div>
+<div class="modal hidden" id="guideModal"><div class="modal-box"><button class="modal-x" data-close="guideModal">×</button><div class="kicker">RITUAL GUIADO · PRIMEIRA SESSÃO</div><h2>Seu momento de cuidado</h2><ol class="guide-list"><li><b>Tônico emoliente:</b> deslize o disco de algodão pelo rosto até preparar a pele.</li><li><b>Extração:</b> use a cureta com pressão suave, passe a espátula, puxe com o extrator ou aplique a máscara removedora.</li><li><b>Sugador:</b> deslize o sugador pelos poros que restarem.</li><li><b>Tônico facial:</b> passe o disco pelo rosto para concluir o cuidado calmante.</li><li><b>Máscara hidratante:</b> espalhe o gel pelo rosto; cada área coberta avança o ritual.</li><li><b>Controles:</b> arraste a ferramenta na pele. Ajuste a câmera, sensibilidade e modo canhoto nas configurações.</li></ol><p class="guide-note">É uma simulação de entretenimento: os efeitos na pele são apenas visuais.</p><button class="primary-btn full" data-close="guideModal">Começar ritual</button></div></div>
 <div class="modal hidden" id="leaderboardModal"><div class="modal-box"><button class="modal-x" data-close="leaderboardModal">×</button><div class="kicker">MELHORES SESSÕES NESTE NAVEGADOR</div><h2>Placar local</h2><div id="leaderboardList" class="leaderboard-list"></div><button class="secondary-btn full" data-close="leaderboardModal">Fechar</button></div></div>
 <div class="modal hidden" id="specimenModal"><div class="modal-box specimen-modal-box"><button class="modal-x" data-close="specimenModal">×</button><div class="kicker">COLEÇÃO DA SESSÃO</div><h2>Resíduos coletados</h2><div id="specimenLarge" class="specimen-large"></div><p id="specimenDetails" class="specimen-details"></p><button class="secondary-btn full" data-close="specimenModal">Fechar</button></div></div>
 <div class="toast" id="toast"></div>
