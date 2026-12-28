@@ -369,18 +369,18 @@ body {
   background: #e6d9d0;
 }
 
-.scene-wrap {
-  background: radial-gradient(ellipse at 50% 40%, #f3e5dc 0, #e1c9ba 58%, #ceb2a3 100%);
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
+.home-scene #threeRoot,
+.home-scene #threeRoot *,
+.scene-wrap,
+.scene-wrap * {
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  -webkit-user-drag: none !important;
+  user-select: none !important;
 }
 
-.scene-wrap canvas,
-.scene-wrap .squeeze-pad {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
+.scene-wrap {
+  background: radial-gradient(ellipse at 50% 40%, #f3e5dc 0, #e1c9ba 58%, #ceb2a3 100%);
 }
 
 .scene-vignette {
