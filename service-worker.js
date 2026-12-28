@@ -1,4 +1,4 @@
-const CACHE_NAME = "skin-master-shell-v7";
+const CACHE_NAME = "skin-master-shell-v8";
 const APP_FILES = [
   "./",
   "./index.html",

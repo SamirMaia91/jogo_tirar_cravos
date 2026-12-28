@@ -45,6 +45,10 @@ const toolArtwork={
  strip:'<svg viewBox="0 0 80 80"><path d="m19 51 24-31 23 18-25 31z" fill="#383735" stroke="#171716" stroke-width="3"/><path d="m25 50 16-21m4 31 16-20" stroke="#77716b" stroke-width="2" stroke-linecap="round"/></svg>',
  tissue:'<svg viewBox="0 0 80 80"><path d="m18 48 11-27 35 10-7 32-35-4z" fill="#fffdf8" stroke="#c9c4bd" stroke-width="3"/><path d="m29 21 7 28 28-18M25 59l24-10" fill="none" stroke="#ded8cf" stroke-width="2"/></svg>'
 };
+const toolContactPoints={
+ pusher:{x:64,y:11},scraper:{x:61,y:27},vacuum:{x:56,y:33},tweezers:{x:55,y:25},
+ strip:{x:43,y:43},tissue:{x:41,y:43},toner:{x:40,y:40},mask:{x:40,y:43},towel:{x:40,y:45}
+};
 const guests={
  rocky:{name:"ROCKY",desc:"Zona T oleosa, com cravos escuros e alguns poros profundos.",color:0xfff0e8,count:58,dark:0x201817},
  momo:{name:"MOMO",desc:"Filamentos sebáceos claros e macios, distribuídos pelo nariz.",color:0xfff7f1,count:78,dark:0x9b7668},
@@ -558,13 +562,13 @@ function onDown(e){
   if(!steamArmed)return;controls.enabled=false;lastPoint={x:e.clientX,y:e.clientY};showToolCursor(e.clientX,e.clientY,"toner","Disco de algodão");$("toolCursor").classList.add("pressing");steamSweep(lastPoint,lastPoint,e);return;
  }
  if(step==="aftercare"){
-  if(!careWipeArmed)return;controls.enabled=false;lastPoint={x:e.clientX,y:e.clientY};careGestureStart=lastPoint;wipeCount=0;wipeSoundPlayed=false;showToolCursor(e.clientX,e.clientY,"toner","Tônico facial");$("toolCursor").classList.add("pressing");careWipeSweep(lastPoint,lastPoint,e);return;
+  if(!careWipeArmed)return;controls.enabled=false;lastPoint={x:e.clientX,y:e.clientY};wipeCount=0;wipeSoundPlayed=false;showToolCursor(e.clientX,e.clientY,"toner","Tônico facial");$("toolCursor").classList.add("pressing");careGestureStart=toolContactPoint(e);careWipeSweep(lastPoint,lastPoint,e);return;
  }
  if(step==="suction"){
-  if(!vacuumArmed)return;controls.enabled=false;lastPoint={x:e.clientX,y:e.clientY};careGestureStart=lastPoint;showToolCursor(e.clientX,e.clientY,"vacuum","Sugador");$("toolCursor").classList.add("pressing");vacuumSweep(lastPoint,lastPoint,e);return;
+  if(!vacuumArmed)return;controls.enabled=false;lastPoint={x:e.clientX,y:e.clientY};showToolCursor(e.clientX,e.clientY,"vacuum","Sugador");$("toolCursor").classList.add("pressing");careGestureStart=toolContactPoint(e);vacuumSweep(lastPoint,lastPoint,e);return;
  }
  if(step==="mask"){
-  if(!maskArmed)return;controls.enabled=false;lastPoint={x:e.clientX,y:e.clientY};careGestureStart=lastPoint;showToolCursor(e.clientX,e.clientY,"mask","Máscara hidratante");$("toolCursor").classList.add("pressing");maskSweep(lastPoint,lastPoint,e);return;
+  if(!maskArmed)return;controls.enabled=false;lastPoint={x:e.clientX,y:e.clientY};showToolCursor(e.clientX,e.clientY,"mask","Máscara hidratante");$("toolCursor").classList.add("pressing");careGestureStart=toolContactPoint(e);maskSweep(lastPoint,lastPoint,e);return;
  }
  if(step==="extract"){
   showToolCursor(e.clientX,e.clientY);$("toolCursor").classList.add("pressing");
@@ -595,7 +599,7 @@ function onMove(e){
   const from=lastPoint||{x:e.clientX,y:e.clientY},to={x:e.clientX,y:e.clientY};
   if(tool==="tissue"){wipeSpotsAlongPath(from,to,e);lastPoint=to;return}
   if(tool==="scraper"){
-   const scraped=findPlugsAlongPath(from,to,e.pointerType==="touch"?18:12);
+   const scraped=findPlugsAlongPath(from,to,e.pointerType==="touch"?18:12,e);
    if(scraped.length)queueExtractionTargets(scraped);
    lastPoint=to;return;
   }
@@ -615,7 +619,8 @@ function onUp(e){
  activeToolPointerId=null;pointerDown=false;isExtracting=false;controls.enabled=!cameraLocked;$("toolCursor").classList.remove("pressing");
  extractionQueue=[];lastPoint=null;careGestureStart=null;toolPressOrigin=null;activeGesturePlug=null;wipeCount=0;wipeSoundPlayed=false;
 }
-function steamSweep(start,end){
+function steamSweep(start,end,e){
+ const contactPath=toolContactPath(start,end,e);start=contactPath.start;end=contactPath.end;
  const distance=Math.hypot(end.x-start.x,end.y-start.y),segments=Math.max(1,Math.ceil(distance/9));
  let previous=null,traveled=0;
  for(let i=0;i<=segments;i++){
@@ -629,10 +634,11 @@ function steamSweep(start,end){
  if(steamProgress>=99.5){steamProgress=100;steamArmed=false;triggerHaptic("care");setStep("extract");toast("Pele preparada. Escolha uma ferramenta de extração.")}
 }
 function careWipeSweep(start,end,e){
- const distance=Math.hypot(end.x-start.x,end.y-start.y),segments=Math.max(1,Math.ceil(distance/11));
+ const contactPath=toolContactPath(start,end,e),contactStart=contactPath.start,contactEnd=contactPath.end;
+ const distance=Math.hypot(contactEnd.x-contactStart.x,contactEnd.y-contactStart.y),segments=Math.max(1,Math.ceil(distance/11));
  let hasSkinContact=false;
  for(let i=0;i<=segments;i++){
-  const amount=i/segments,x=start.x+(end.x-start.x)*amount,y=start.y+(end.y-start.y)*amount,hit=faceHitAt(x,y);
+  const amount=i/segments,x=contactStart.x+(contactEnd.x-contactStart.x)*amount,y=contactStart.y+(contactEnd.y-contactStart.y)*amount,hit=faceHitAt(x,y);
   if(!hit||Math.abs(hit.localPoint.x)>.78||hit.localPoint.y<-.25||hit.localPoint.y>1.45)continue;
   hasSkinContact=true;
   const {column,row}=coverageCell(x,y);
@@ -649,15 +655,16 @@ function careWipeSweep(start,end,e){
  if(careCoverage.size>=6)completeCareWipe();
 }
 function vacuumSweep(start,end,e){
- const distance=Math.hypot(end.x-start.x,end.y-start.y),segments=Math.max(1,Math.ceil(distance/12));
+ const contactPath=toolContactPath(start,end,e),contactStart=contactPath.start,contactEnd=contactPath.end;
+ const distance=Math.hypot(contactEnd.x-contactStart.x,contactEnd.y-contactStart.y),segments=Math.max(1,Math.ceil(distance/12));
  for(let i=0;i<=segments;i++){
-  const amount=i/segments,x=start.x+(end.x-start.x)*amount,y=start.y+(end.y-start.y)*amount,hit=faceHitAt(x,y);
+  const amount=i/segments,x=contactStart.x+(contactEnd.x-contactStart.x)*amount,y=contactStart.y+(contactEnd.y-contactStart.y)*amount,hit=faceHitAt(x,y);
   if(!hit||Math.abs(hit.localPoint.x)>.78||hit.localPoint.y<-.25||hit.localPoint.y>1.45)continue;
   const {column,row}=coverageCell(x,y);
   if(careGestureStart&&Math.hypot(x-careGestureStart.x,y-careGestureStart.y)>=18)vacuumCoverage.add(`${row}:${column}`);
   spawnSuctionPuff(hit.point,hit.normal);
  }
- const targets=findPlugsAlongPath(start,end,e.pointerType==="touch"?34:22),endpoint=pick(e);
+ const targets=findPlugsAlongPath(start,end,e.pointerType==="touch"?34:22,e),endpoint=pick(e);
  if(endpoint&&!targets.includes(endpoint))targets.push(endpoint);
  if(targets.length)queueExtractionTargets(targets.slice(0,4));
  vacuumProgress=Math.round(vacuumCoverage.size/6*100);$("stageProgress").style.width=vacuumProgress+"%";$("stageProgressLabel").textContent=vacuumProgress+"%";
@@ -668,10 +675,11 @@ function completeSuction(){
  triggerHaptic("care");playSound("care");toast("Sucção concluída. Aplique o tônico facial calmante.");setStep("aftercare");
 }
 function maskSweep(start,end,e){
- const distance=Math.hypot(end.x-start.x,end.y-start.y),segments=Math.max(1,Math.ceil(distance/11));
+ const contactPath=toolContactPath(start,end,e),contactStart=contactPath.start,contactEnd=contactPath.end;
+ const distance=Math.hypot(contactEnd.x-contactStart.x,contactEnd.y-contactStart.y),segments=Math.max(1,Math.ceil(distance/11));
  let touched=false;
  for(let i=0;i<=segments;i++){
-  const amount=i/segments,x=start.x+(end.x-start.x)*amount,y=start.y+(end.y-start.y)*amount,hit=faceHitAt(x,y);
+  const amount=i/segments,x=contactStart.x+(contactEnd.x-contactStart.x)*amount,y=contactStart.y+(contactEnd.y-contactStart.y)*amount,hit=faceHitAt(x,y);
   if(!hit||Math.abs(hit.localPoint.x)>.78||hit.localPoint.y<-.25||hit.localPoint.y>1.45)continue;
   touched=true;
   const {column,row}=coverageCell(x,y);
@@ -738,11 +746,7 @@ function getSoftGlowTexture(){
  return steamPuffTexture;
 }
 function pick(e){
- let clientX=e.clientX,clientY=e.clientY;
- if(e.pointerType==="touch"&&step==="extract"&&tool==="pusher"){
-  const svg=$("toolCursorArt").querySelector("svg"),matrix=svg&&svg.getScreenCTM();
-  if(svg&&matrix){const tip=svg.createSVGPoint();tip.x=64;tip.y=11;const point=tip.matrixTransform(matrix);clientX=point.x;clientY=point.y}
- }
+ const contact=toolContactPoint(e),clientX=contact.x,clientY=contact.y;
  const r=renderer.domElement.getBoundingClientRect();mouse.x=((clientX-r.left)/r.width)*2-1;mouse.y=-((clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera);
  const hits=raycaster.intersectObjects(plugs.filter(p=>!p.userData.removed).map(p=>p.children[1]),false);
  if(hits.length){const mesh=hits[0].object;return plugs.find(p=>p.children[1]===mesh)||null}
@@ -755,6 +759,17 @@ function pick(e){
  }
  return nearest;
 }
+function toolContactPoint(e){
+ if(e.pointerType!=="touch")return{x:e.clientX,y:e.clientY};
+ const cursor=$("toolCursor"),contact=toolContactPoints[cursor.dataset.tool],svg=$("toolCursorArt").querySelector("svg"),matrix=svg&&svg.getScreenCTM();
+ if(!contact||!svg||!matrix||typeof svg.createSVGPoint!=="function")return{x:e.clientX,y:e.clientY};
+ const point=svg.createSVGPoint();point.x=contact.x;point.y=contact.y;
+ const screenPoint=point.matrixTransform(matrix);return{x:screenPoint.x,y:screenPoint.y};
+}
+function toolContactPath(start,end,e){
+ const point=toolContactPoint(e),offsetX=point.x-e.clientX,offsetY=point.y-e.clientY;
+ return{start:{x:start.x+offsetX,y:start.y+offsetY},end:{x:end.x+offsetX,y:end.y+offsetY}};
+}
 function projectToClient(object,rect,point){
  object.getWorldPosition(point).project(camera);
  if(point.z < -1||point.z > 1||Math.abs(point.x)>1||Math.abs(point.y)>1)return false;
@@ -765,7 +780,8 @@ function distanceToSegment(x,y,start,end){
  const amount=lengthSquared?Math.max(0,Math.min(1,((x-start.x)*dx+(y-start.y)*dy)/lengthSquared)):0;
  return Math.hypot(x-(start.x+amount*dx),y-(start.y+amount*dy));
 }
-function findPlugsAlongPath(start,end,radius){
+function findPlugsAlongPath(start,end,radius,e){
+ if(e){const contactPath=toolContactPath(start,end,e);start=contactPath.start;end=contactPath.end}
  const rect=renderer.domElement.getBoundingClientRect(),screenPosition=new THREE.Vector3(),dx=end.x-start.x,dy=end.y-start.y,lengthSquared=dx*dx+dy*dy,found=[];
  for(const plug of plugs){
   if(plug.userData.removed||!projectToClient(plug,rect,screenPosition))continue;
@@ -775,6 +791,7 @@ function findPlugsAlongPath(start,end,radius){
  found.sort((a,b)=>a.amount-b.amount);return found.map(item=>item.plug);
 }
 function wipeSpotsAlongPath(start,end,e){
+ const contactPath=toolContactPath(start,end,e);start=contactPath.start;end=contactPath.end;
  const rect=renderer.domElement.getBoundingClientRect(),screenPosition=new THREE.Vector3(),radius=e.pointerType==="touch"?42:25;
  for(let i=spots.length-1;i>=0;i--){
   const spot=spots[i];
