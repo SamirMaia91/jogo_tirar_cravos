@@ -1,0 +1,10 @@
+Lee Perry-Smith 3D head scan
+
+Source: https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith
+Original work: https://www.triplegangers.com/
+Author: Lee Perry-Smith
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+License text: https://creativecommons.org/licenses/by/3.0/
+
+The GLB model, color map, specular map, and tangent-space normal map are used
+as the interactive face model in Skin Master.
