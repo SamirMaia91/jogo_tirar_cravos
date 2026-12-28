@@ -738,14 +738,19 @@ function getSoftGlowTexture(){
  return steamPuffTexture;
 }
 function pick(e){
- const r=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera);
+ let clientX=e.clientX,clientY=e.clientY;
+ if(e.pointerType==="touch"&&step==="extract"&&tool==="pusher"){
+  const svg=$("toolCursorArt").querySelector("svg"),matrix=svg&&svg.getScreenCTM();
+  if(svg&&matrix){const tip=svg.createSVGPoint();tip.x=64;tip.y=11;const point=tip.matrixTransform(matrix);clientX=point.x;clientY=point.y}
+ }
+ const r=renderer.domElement.getBoundingClientRect();mouse.x=((clientX-r.left)/r.width)*2-1;mouse.y=-((clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera);
  const hits=raycaster.intersectObjects(plugs.filter(p=>!p.userData.removed).map(p=>p.children[1]),false);
  if(hits.length){const mesh=hits[0].object;return plugs.find(p=>p.children[1]===mesh)||null}
  const touchRadius=e.pointerType==="touch"?42:30,screenPosition=new THREE.Vector3();let nearest=null,nearestDistance=touchRadius;
  for(const plug of plugs){
   if(plug.userData.removed)continue;
   if(!projectToClient(plug,r,screenPosition))continue;
-  const distance=Math.hypot(e.clientX-screenPosition.x,e.clientY-screenPosition.y);
+  const distance=Math.hypot(clientX-screenPosition.x,clientY-screenPosition.y);
   if(distance<nearestDistance){nearest=plug;nearestDistance=distance}
  }
  return nearest;
